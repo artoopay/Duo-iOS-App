@@ -88,8 +88,14 @@ enum Sheet: String, Identifiable { case profiles, booking, signIn, link, add, po
             $0 >= now.addingTimeInterval(7200) && $0 <= now.addingTimeInterval(30*86400)
         }
     }
+    func occupied(_ slot: PortalSlot) -> Bool {
+        records.contains { reservation in
+            open(reservation) && reservation.slot.startsAt == slot.startsAt &&
+            (reservation.profileID == selected || reservation.slot.clinicID == slot.clinicID)
+        }
+    }
     func submit(id: UUID, slot: PortalSlot, note: String) -> Bool {
-        guard linked, upcoming.count < 3, !records.contains(where: { $0.id == id }),
+        guard linked, upcoming.count < 3, !occupied(slot), !records.contains(where: { $0.id == id }),
               slot.doctorID == (slot.clinicID == PortalDemo.kemang.id ? PortalDemo.sari.id : PortalDemo.maya.id),
               slots(clinic: slot.clinicID, day: slot.startsAt).contains(slot.startsAt),
               !(scenario == "Slot conflict" && localDate(slot.startsAt,"HH.mm") == "15.00") else { return false }

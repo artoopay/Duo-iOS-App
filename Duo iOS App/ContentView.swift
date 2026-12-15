@@ -1,6 +1,22 @@
 import SwiftUI
+import Foundation
 
 struct ContentView: View {
+    var body: some View {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-DuoScenarios") {
+            ScenarioGallery()
+        } else {
+            SenyumEntry()
+        }
+        #else
+        SenyumEntry()
+        #endif
+    }
+}
+
+// Keep the CRM scenarios available for development without changing the patient flow.
+struct ScenarioGallery: View {
     @State var store = Store()
     var body: some View {
         @Bindable var s = store
@@ -162,20 +178,21 @@ struct Status: View {
         Label(value, systemImage: icon).font(.subheadline.weight(.semibold))
     }
 }
-#Preview("Beranda") { ContentView() }
+#Preview("Duo") { ContentView() }
+#Preview("CRM · Beranda") { ScenarioGallery() }
 
-@MainActor private func sample(_ scenario: String, tab: Int = 0) -> ContentView {
+@MainActor private func sample(_ scenario: String, tab: Int = 0) -> ScenarioGallery {
     let store = Store()
     store.reset(scenario)
     store.tab = tab
-    return ContentView(store: store)
+    return ScenarioGallery(store: store)
 }
 #Preview("Tamu") { sample("Guest") }
 #Preview("Poin") { sample("Family demo", tab: 2) }
 #Preview("Pemulihan") { sample("Failed load") }
 
-#Preview("Gelap") { ContentView().preferredColorScheme(.dark) }
-#Preview("Teks besar") { ContentView().environment(\.dynamicTypeSize, .accessibility2) }
+#Preview("Gelap") { ScenarioGallery().preferredColorScheme(.dark) }
+#Preview("Teks besar") { ScenarioGallery().environment(\.dynamicTypeSize, .accessibility2) }
 #Preview("Janji") { sample("Family demo", tab: 1) }
 #Preview("Riwayat") { sample("Family demo", tab: 3) }
 #Preview("Akun") { sample("Family demo", tab: 4) }
